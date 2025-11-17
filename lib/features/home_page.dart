@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:latres_ppam/data/services/api_service.dart';
 import 'package:latres_ppam/data/models/anime_model.dart';
-import 'package:latres_ppam/features/favorites/pages/favorites_page.dart';
-import 'package:latres_ppam/features/home/widgets/anime_card.dart';
-import 'package:latres_ppam/features/profile/pages/profile_page.dart';
+import 'package:latres_ppam/features/anime_card.dart';
+import 'package:latres_ppam/features/favorites_page.dart';
+import 'package:latres_ppam/features/profile_page.dart';
+
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});

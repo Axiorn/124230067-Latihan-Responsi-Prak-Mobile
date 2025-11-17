@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:latres_ppam/features/auth/pages/login_page.dart';
-import 'package:latres_ppam/features/auth/pages/register_page.dart';
-import 'package:latres_ppam/features/home/pages/home_page.dart';
-import 'package:latres_ppam/features/detail/pages/detail_page.dart';
+import 'package:latres_ppam/features/auth/login_page.dart';
+import 'package:latres_ppam/features/auth/register_page.dart';
+import 'package:latres_ppam/features/detail_page.dart';
+import 'package:latres_ppam/features/home_page.dart';
 
 class AppRoutes {
   static const String register = '/register';

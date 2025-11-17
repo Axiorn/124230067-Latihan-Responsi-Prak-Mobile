@@ -1,37 +1,103 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:latres_ppam/routes/app_routes.dart';
+import 'package:latres_ppam/data/services/api_service.dart';
+import 'package:latres_ppam/data/models/anime_model.dart';
+import 'package:latres_ppam/features/favorites/pages/favorites_page.dart';
+import 'package:latres_ppam/features/home/widgets/anime_card.dart';
+import 'package:latres_ppam/features/profile/pages/profile_page.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
-  Future<void> _logout(BuildContext context) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.remove("session");
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("Logout berhasil!"),
-        backgroundColor: Colors.green,
-      ),
-    );
-    Navigator.pushReplacementNamed(context, AppRoutes.login);
+class _HomePageState extends State<HomePage> {
+  int _selectedIndex = 0;
+  bool _isGrid = false;
+  late Future<List<Anime>> _animeFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _animeFuture = ApiService.fetchTopAnime();
+  }
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  void _toggleView() {
+    setState(() {
+      _isGrid = !_isGrid;
+    });
+  }
+
+  Widget _buildAnimeList(List<Anime> animeList) {
+    if (_isGrid) {
+      return GridView.builder(
+        padding: const EdgeInsets.all(8),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2, childAspectRatio: 0.7,
+        ),
+        itemCount: animeList.length,
+        itemBuilder: (context, index) =>
+            AnimeCard(anime: animeList[index], isGrid: true),
+      );
+    } else {
+      return ListView.builder(
+        padding: const EdgeInsets.all(8),
+        itemCount: animeList.length,
+        itemBuilder: (context, index) =>
+            AnimeCard(anime: animeList[index]),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final pages = [
+      // Tab Home → tampilkan anime dari API
+      FutureBuilder<List<Anime>>(
+        future: _animeFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          } else if (snapshot.hasError) {
+            return Center(child: Text("Error: ${snapshot.error}"));
+          } else if (snapshot.hasData) {
+            return _buildAnimeList(snapshot.data!);
+          } else {
+            return const Center(child: Text("No data"));
+          }
+        },
+      ),
+      const FavoritesPage(),
+      const ProfilePage(),
+    ];
+
     return Scaffold(
       appBar: AppBar(
         title: const Text("Home"),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () => _logout(context),
-          ),
+          if (_selectedIndex == 0)
+            IconButton(
+              icon: Icon(_isGrid ? Icons.list : Icons.grid_view),
+              onPressed: _toggleView,
+            ),
         ],
       ),
-      body: const Center(
-        child: Text("Halaman Utama (kosong dulu)"),
+      body: pages[_selectedIndex],
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _selectedIndex,
+        onTap: _onItemTapped,
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
+          BottomNavigationBarItem(icon: Icon(Icons.favorite), label: "Favorites"),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: "Profile"),
+        ],
       ),
     );
   }
